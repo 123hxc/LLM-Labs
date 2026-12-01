@@ -1,0 +1,115 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{geometry}
+\geometry{a4paper,margin=2.5cm}
+\usepackage{amsmath}
+
+\begin{document}
+
+\title{课程作业1}
+\author{洪昕成}
+\date{\today}
+\maketitle
+
+\section{}
+\subsection{比较监督学习、无监督学习和强化学习三种机器学习范式的基本思想、数据特点和典型任务}
+监督学习
+\begin{itemize}
+  \item 基本思想：学习从输入到输出的映射关系
+  \item 数据特点：数据集被标注，有对应标签 label
+  \item 典型任务：分类、回归
+\end{itemize}
+
+无监督学习
+\begin{itemize}
+  \item 基本思想：从无标签数据中发现数据的内在结构
+  \item 数据特点：数据集没有标签
+  \item 典型任务：聚类、降维
+\end{itemize}
+
+强化学习
+\begin{itemize}
+  \item 基本思想：让agent持续地和环境交互，不断得到自己action的reward，最终最大化未来奖励
+  \item 数据特点：数据集是agent和环境交互的轨迹
+  \item 典型任务：游戏AI、机器人控制
+\end{itemize}
+\subsection{说明监督学习中的回归任务和分类任务的区别}
+输出是实数，就是回归任务；输出是离散类别，就是分类任务。
+\section{}
+\subsection{阐述机器学习中模型、假设空间、参数、学习算法、损失函数之间的关系}
+学习算法接受训练数据和超参数，在假设空间中搜索最优模型，模型由参数决定，损失函数用于衡量模型预测与真实标签之间的差异，指导参数优化。
+\subsection{说明经验风险最小化如何将模型学习转化为参数优化问题}
+这是经验风险的公式。
+Empirical Risk：训练数据上的平均损失，
+\[
+R(f)=\frac{1}{n}\sum_{i=1}^{n} L\bigl(y^{(i)}, f(x^{(i)})\bigr)
+\]
+对其进行最小化。
+Empirical Risk Minimization：在 hypothesis space 中选择 empirical risk 最小的模型，
+\[
+\hat{\theta}=\operatorname*{arg\,min}_{\theta\in\Theta}\ \mathcal{R}_{\mathrm{emp}}(\theta)
+\]
+
+
+\subsection{简述梯度下降基本算法}
+Gradient Descent：在 Error Surface 的某一个位置，每次往最陡的方向往下走一点，直到 Loss 不再明显下降：
+\[
+\theta_{t+1}=\theta_t-\eta\,\nabla R(\theta_t)
+\]
+其中梯度为
+\[
+\nabla R(\theta_t)=\frac{\partial \mathcal{R}_{\mathrm{emp}}}{\partial \theta}\bigg|_{\theta=\theta_t}
+\]
+$\eta$ 为学习率，决定每次更新的步长。
+\section{}
+\subsection{介绍线性回归的基本思想和优化目标}
+\begin{itemize}
+  \item 基本思想：假设输入特征与输出之间存在线性关系，通过学习参数来拟合数据。
+  \item 优化目标：最小化预测值与真实值之间的误差，通常使用均方误差（MSE）作为损失函数。
+\end{itemize}
+\subsection{比较L1损失和L2损失的特点，并分析两者在异常值敏感性和优化难度方面的差异}
+\begin{itemize}
+  \item L2 使用平方误差，会更大惩罚误差；L1 使用绝对误差，惩罚较小。
+  \item L2 在数据上更好优化，因为平方可以直接求导。而且统计学上有理论依据，与正态噪声有关。
+\end{itemize}
+\section{}
+\subsection{简述逻辑回归解决二分类问题的基本思想，说明Logistic函数在其中的作用}
+Logistic Regression：
+\[
+\pi = P(y=1\mid x),\quad \pi \in (0,1)
+\]
+定义几率（odds）为属于正类与不属于正类的相对可能性：
+\[
+\mathrm{odds} = \frac{\pi}{1-\pi}
+\]
+再对几率取对数，得到 logit 函数：
+\[
+\operatorname{logit}(\pi)=\log\frac{\pi}{1-\pi}
+\]
+于是令
+\[
+\log\frac{\pi(x)}{1-\pi(x)}=\theta^\top x
+\]
+即可解得
+\[
+\pi(x)=\frac{1}{1+e^{-\theta^\top x}}
+\]
+Logistic 函数作用：把线性输出（整个实数轴）映射到概率区间 $(0,1)$。
+\subsection{解释为什么逻辑回归常使用交叉熵损失，而不是直接采用均方误差进行训练}
+逻辑回归使用交叉熵，是因为交叉熵是 Bernoulli 分类模型最大似然估计对应的负对数似然损失；同时它能强烈惩罚自信的错误预测，并具有更好的优化性质
+\section{}
+\subsection{结合训练误差和测试误差，解释欠拟合和过拟合现象及产生原因}
+欠拟合是由于训练数据不足，导致模型没能拟合原有数据，训练误差和测试误差都很大
+
+过拟合是由于模型过于复杂，导致模型在训练数据上表现很好，但在测试数据上表现很差，训练误差很小，但测试误差很大
+\subsection{说明交叉验证的基本思想}
+只划分一次，可能会导致划分不均匀，训练集和测试集的分布不一致，导致模型性能评估不准确。
+交叉验证的基本思想是将数据集划分为k个子集，每次使用k-1个子集作为训练集，剩下的一个子集作为验证集
+\subsection{讨论在不平衡的分类任务中为什么仅使用Accuracy可能产生误导}
+因为假如有一个类别占比很大，一个几乎没有训练的模型也可能获得很大的 Accuracy，但实际上模型并没有学到有用的特征，无法正确分类少数类样本。
+\subsection{Precision、Recall、F1-score的作用}
+\begin{itemize}
+  \item Precision：预测为正类的样本中，真正为正类的比例，衡量模型预测结果的准确性。
+  \item Recall：真正为正类的样本中，被模型正确预测为正类的比例，衡量模型对正类样本的覆盖能力。
+  \item F1-score：Precision和Recall的调和平均数，综合考虑模型的准确性和覆盖能力，适用于不平衡数据集的评估。
+\end{itemize}
+\end{document}
